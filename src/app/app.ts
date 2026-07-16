@@ -1,12 +1,102 @@
-import { Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, HostListener, OnInit, signal } from '@angular/core';
+import {FormsModule} from '@angular/forms'
+
+// Modelo para representar una tarea
+interface Tarea{
+  texto: string,
+  completada: boolean
+}
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [FormsModule],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App {
-  protected readonly title = signal('laboratorio-pwa');
+export class App implements OnInit {
+
+  titulo = 'Laboratorio de PWA'
+
+  nuevaTarea = '';
+
+  estaOnline = navigator.onLine;
+
+  tareas : Tarea[] = [
+    {
+      texto: 'Revisar manifest del PWA',
+      completada: false
+    },
+    {
+      texto: 'Verificar service worker',
+      completada: false
+    },
+    {
+      texto: 'Probar la aplicacion sin conexion',
+      completada: false
+    }
+  ]
+
+  ngOnInit(): void {
+    console.log('[APP] Aplicacion iniciada');
+    console.log('[APP] Estado inicial: ', this.estaOnline ? 'Online': 'Offline');
+  
+    //Verificamos si el navegador soporta serviceWorker
+    if('serviceWorker' in navigator){
+      console.log('[APP] El navegador soporta Service Worker');
+
+      navigator.serviceWorker.ready.then((registro) =>{
+        console.log('[APP] Service Worker listo: ', registro);
+      });
+    } else {
+      console.warn('[APP] El navegador no soporta Service Worker');
+    }
+  }
+
+  //Se ejecuta cuando el navegador vuelve a tener conexion
+  @HostListener('window:online')
+  cuandoVuelveInternet(){
+    this.estaOnline = true;
+    console.log('[APP] La aplicacion volvio a estar en linea');
+  }
+
+
+  //Se ejecuta cuando el navegador pierde la conexion
+  @HostListener('window:offline')
+  cuandoPierdaInternet(){
+    this.estaOnline = false;
+    console.log('[APP] La aplicacion quedo sin conexion');
+  
+  }
+
+  agregarTarea(){
+    const textoLimpio = this.nuevaTarea.trim();
+
+    if(textoLimpio.length === 0){
+      console.warn('[APP] No se puede agregar una tarea vacia');
+      return;
+    }
+
+    this.tareas.push({
+      texto: textoLimpio,
+      completada: false
+    });
+
+    console.log('[APP] Tarea agregada: ', textoLimpio);
+
+    this.nuevaTarea = '';
+  }
+
+  cambiarEstado(tarea: Tarea){
+    tarea.completada = !tarea.completada;
+     console.log('[APP] Estado de tarea cambiado: ', tarea);
+  }
+
+  eliminarTarea(indice:number){
+    const tareaEliminada = this.tareas[indice];
+    this.tareas.splice(indice, 1);
+    
+    console.log('[APP] Tarea eliminada: ', tareaEliminada);
+  }
+
+
 }
