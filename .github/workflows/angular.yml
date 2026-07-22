@@ -8,6 +8,10 @@ on:
 jobs:
     build:
         runs-on: ubuntu-latest
+        #Agregamos la estrategia para utilizar las dos versiones de Node
+        strategy:
+            matrix:
+                node-version: [20, 22] 
         steps: 
             - name: Descargar repositorio
               uses: actions/checkout@v4
@@ -15,7 +19,7 @@ jobs:
             - name: Configurar/Instalar Node.JS
               uses: actions/setup-node@v4
               with: 
-                node-version: 22
+                node-version: ${{ matrix.node-version }} # Aqui vamos a utilizar las dos versiones
 
             - name: Instalar Dependencias
               run: npm install
