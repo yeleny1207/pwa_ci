@@ -15,7 +15,7 @@ interface Tarea{
 })
 export class App implements OnInit {
 
-  titulo = 'GESTOR DE TAREAS BASICAS'
+  titulo = 'Laboratorio de PWA'
 
   nuevaTarea = '';
 
