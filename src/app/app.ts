@@ -15,7 +15,7 @@ interface Tarea{
 })
 export class App implements OnInit {
 
-  titulo = 'Laboratorio de PWA'
+  titulo = 'GESTOR DE TAREAS BASICAS'
 
   nuevaTarea = '';
 
@@ -36,7 +36,18 @@ export class App implements OnInit {
     }
   ]
 
+  guardarTareas(): void{
+    localStorage.setItem('tareas', JSON.stringify(this.tareas));
+  }
+
   ngOnInit(): void {
+    //Recupera tareas almacenadas en LocalStorage al iniciar la aplicación
+    const tareasGuardadas = localStorage.getItem('tareas');
+
+    if(tareasGuardadas){
+      this.tareas = JSON.parse(tareasGuardadas);
+    }
+
     console.log('[APP] Aplicacion iniciada');
     console.log('[APP] Estado inicial: ', this.estaOnline ? 'Online': 'Offline');
   
@@ -80,6 +91,8 @@ export class App implements OnInit {
       texto: textoLimpio,
       completada: false
     });
+    //Guarda la informacion de la tarea 
+    this.guardarTareas();
 
     console.log('[APP] Tarea agregada: ', textoLimpio);
 
@@ -88,12 +101,17 @@ export class App implements OnInit {
 
   cambiarEstado(tarea: Tarea){
     tarea.completada = !tarea.completada;
+
+    this.guardarTareas();
+
      console.log('[APP] Estado de tarea cambiado: ', tarea);
   }
 
   eliminarTarea(indice:number){
     const tareaEliminada = this.tareas[indice];
     this.tareas.splice(indice, 1);
+
+    this.guardarTareas();
     
     console.log('[APP] Tarea eliminada: ', tareaEliminada);
   }
